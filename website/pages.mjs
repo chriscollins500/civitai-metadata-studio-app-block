@@ -222,7 +222,7 @@ function project({ release, hosted }) {
           </dl>
           <div class="inline-links">
             ${anchor(repo + "/blob/main/releases/live.json", "Hosted build record", "text-link")}
-            ${civitaiSites.map((site) => anchor(catalogUrl(site, hosted), site.label + " catalog record", "text-link")).join("")}
+            ${civitaiSites.map((site) => anchor(catalogUrl(site), site.label + " catalog record", "text-link")).join("")}
           </div>
           <h3>Immutable GitHub release ${html(tag)}</h3>
           <p>GitHub publishes the original App Block ZIP, its checksum file, and a signed release attestation.</p>
