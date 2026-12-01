@@ -43,6 +43,16 @@ gh attestation verify build/site/deployment.json \
   --deny-self-hosted-runners
 ```
 
+### Verified Pages deployment 89632b4
+
+GitHub CLI verified the live manifest against the signed SLSA v1 attestation from `.github/workflows/pages.yml` on `refs/heads/main`. Both the signing certificate and the signed provenance identify attempt 1 of the workflow run.
+
+| Evidence | Verified value |
+| --- | --- |
+| Source commit | [`89632b4ab54b2c0930dd37f21d75817cef8c1498`](https://github.com/chriscollins500/civitai-metadata-studio-app-block/commit/89632b4ab54b2c0930dd37f21d75817cef8c1498) |
+| Live manifest SHA-256 | `9fa3475491c2307bf4c4e894b22b6b6c21fdfa9efdd595cb4b998caeb4bf2b67` · [deployment.json](https://chriscollins500.github.io/civitai-metadata-studio-app-block/deployment.json) |
+| Signing run | [Project website run 46574462510, attempt 1](https://github.com/chriscollins500/civitai-metadata-studio-app-block/actions/runs/46574462510/attempts/1) |
+
 ### Verified Pages deployment 9b9229f
 
 GitHub CLI matched the live manifest to its signed SLSA attestation and verified the exact source revision on `refs/heads/main` and the signer `.github/workflows/pages.yml`.
