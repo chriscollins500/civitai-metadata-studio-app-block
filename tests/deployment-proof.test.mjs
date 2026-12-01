@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, rmdir, symlink, unlink, writeFile } from 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { catalogUrl, civitaiSites, storeSignInUrl, validateHostedRecord, verifyHostedBytes, verifyHostedCatalogs } from "../scripts/hosted-deployment.mjs";
+import { civitaiSites, storeSignInUrl, validateHostedRecord, verifyHostedBytes, verifyHostedCatalogs } from "../scripts/hosted-deployment.mjs";
 import { createSiteManifest, manifestFile, siteFiles, verifyPublishedSite, verifySiteOutput } from "../scripts/site-output.mjs";
 import { website } from "../website/layout.mjs";
 
@@ -37,7 +37,10 @@ test("both anonymous Civitai catalogs must match the recorded deployment", async
     visited.add(url);
     return Response.json(validListing);
   });
-  assert.deepEqual(visited, new Set(civitaiSites.map((site) => catalogUrl(site, hosted))));
+  assert.deepEqual(visited, new Set([
+    "https://civitai.com/api/v1/apps/civitai-metadata-studio",
+    "https://civitai.red/api/v1/apps/civitai-metadata-studio"
+  ]));
   assert.deepEqual(accept.map(({ listingId }) => listingId), civitaiSites.map(() => hosted.catalog.listingId));
 
   for (const [listing, message] of [
@@ -58,11 +61,23 @@ test("both anonymous Civitai catalogs must match the recorded deployment", async
   assert.equal(redRequests, 1);
 });
 
-test("the hosted HTML comparison detects a same-length edit", async () => {
+test("the hosted record must agree with the pinned Civitai destinations", () => {
+  assert.throws(() => validateHostedRecord({ ...hosted, html: { ...hosted.html, url: "" } }, project.version),
+    /exact App Block entry/u);
+  assert.throws(() => validateHostedRecord({ ...hosted, catalog: { ...hosted.catalog, slug: "" } }, project.version),
+    /exact Civitai listing slug/u);
+});
+
+test("the hosted HTML comparison uses the pinned anonymous request and detects a same-length edit", async () => {
   const rebuilt = Buffer.from("<p>a</p>");
-  const reply = (body) => async () => new Response(body, { headers: { "content-type": "text/html; charset=utf-8" } });
-  await verifyHostedBytes(hosted, rebuilt, reply(rebuilt));
-  await assert.rejects(verifyHostedBytes(hosted, rebuilt, reply("<p>b</p>")), /Live HTML differs/u);
+  const reply = (body) => async (url, options) => {
+    assert.equal(url, "https://civitai-metadata-studio.civit.ai/");
+    assert.equal(options.credentials, "omit");
+    assert.equal(options.redirect, "manual");
+    return new Response(body, { headers: { "content-type": "text/html; charset=utf-8" } });
+  };
+  await verifyHostedBytes(rebuilt, hosted.version, reply(rebuilt));
+  await assert.rejects(verifyHostedBytes(rebuilt, hosted.version, reply("<p>b</p>")), /Live HTML differs/u);
 });
 
 async function writeSiteFixture(t) {

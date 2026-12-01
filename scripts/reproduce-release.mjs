@@ -43,7 +43,7 @@ if (args[0] === "--live") {
   const catalogs = await verifyHostedCatalogs(hosted, {
     source: packageJson.repository.url.replace(/\.git$/u, ""), support: packageJson.bugs.url
   });
-  await verifyHostedBytes(hosted, hostedHtml);
+  await verifyHostedBytes(hostedHtml, hosted.version);
   for (const { label, listingId } of catalogs) console.log(label + " catalog matches " + listingId + ".");
   console.log("Live HTML matches rebuilt hosted " + hosted.version + " byte for byte · " + new Date().toISOString());
 }

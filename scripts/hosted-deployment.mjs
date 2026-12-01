@@ -5,6 +5,8 @@ export const civitaiSites = Object.freeze([
   Object.freeze({ label: "Civitai.com", origin: "https://civitai.com" }),
   Object.freeze({ label: "Civitai.red", origin: "https://civitai.red" })
 ]);
+// Pin request destinations in source. The release record must agree with them.
+const catalogSlug = "civitai-metadata-studio";
 const entryUrl = "https://civitai-metadata-studio.civit.ai/";
 const storePath = "/apps/store";
 
@@ -12,8 +14,8 @@ export function storeSignInUrl({ origin }) {
   return new URL("/login?returnUrl=" + encodeURIComponent(storePath), origin).href;
 }
 
-export function catalogUrl({ origin }, { catalog }) {
-  return new URL("/api/v1/apps/" + encodeURIComponent(catalog.slug), origin).href;
+export function catalogUrl({ origin }) {
+  return new URL("/api/v1/apps/" + catalogSlug, origin).href;
 }
 
 export function validateHostedRecord(hosted, releaseVersion) {
@@ -24,7 +26,7 @@ export function validateHostedRecord(hosted, releaseVersion) {
   assert.equal(hosted.html.url, entryUrl, "The hosted record must point to the exact App Block entry.");
   assert.ok(Number.isSafeInteger(hosted.html.bytes) && hosted.html.bytes > 0, "Expected a positive hosted byte count.");
   assert.match(hosted.html.sha256, /^[0-9a-f]{64}$/u, "Expected a hosted HTML SHA-256.");
-  assert.equal(hosted.catalog.slug, "civitai-metadata-studio");
+  assert.equal(hosted.catalog.slug, catalogSlug, "The hosted record must name the exact Civitai listing slug.");
   assert.match(hosted.catalog.listingId, /^apl_[0-9A-Z]{26}$/u, "Expected a Civitai listing ID.");
   assert.match(hosted.catalog.appBlockId, /^apb_[0-9A-Z]{26}$/u, "Expected a Civitai App Block ID.");
 }
@@ -35,7 +37,7 @@ function withoutTrailingSlash(value) {
 
 export async function verifyHostedCatalogs(hosted, { source, support }, request = fetch) {
   return Promise.all(civitaiSites.map(async (site) => {
-    const url = catalogUrl(site, hosted);
+    const url = catalogUrl(site);
     const bytes = await readPublicBytes(url, 64 * 1024, { type: "application/json", request });
     let listing;
     try {
@@ -46,12 +48,12 @@ export async function verifyHostedCatalogs(hosted, { source, support }, request 
     const block = listing?.kindData;
     for (const [field, actual, expected] of [
       ["listing ID", listing?.id, hosted.catalog.listingId],
-      ["slug", listing?.slug, hosted.catalog.slug],
+      ["slug", listing?.slug, catalogSlug],
       ["listing kind", listing?.kind, "onsite"],
       ["App Block kind", block?.kind, "onsite"],
       ["App Block ID", block?.appBlockId, hosted.catalog.appBlockId],
       ["published page availability", block?.hasPage, true],
-      ["hosted HTML URL", withoutTrailingSlash(block?.liveUrl), withoutTrailingSlash(hosted.html.url)],
+      ["hosted HTML URL", withoutTrailingSlash(block?.liveUrl), withoutTrailingSlash(entryUrl)],
       ["Source link", withoutTrailingSlash(listing?.sourceRepoUrl), withoutTrailingSlash(source)],
       ["Support link", withoutTrailingSlash(listing?.issueTrackerUrl), withoutTrailingSlash(support)]
     ]) {
@@ -61,7 +63,7 @@ export async function verifyHostedCatalogs(hosted, { source, support }, request 
   }));
 }
 
-export async function verifyHostedBytes(hosted, rebuiltHtml, request = fetch) {
-  const remote = await readPublicBytes(hosted.html.url, rebuiltHtml.length, { type: "text/html", request });
-  assert.ok(rebuiltHtml.equals(remote), "Live HTML differs from hosted " + hosted.version + ". Check the deployment and its record.");
+export async function verifyHostedBytes(rebuiltHtml, version, request = fetch) {
+  const remote = await readPublicBytes(entryUrl, rebuiltHtml.length, { type: "text/html", request });
+  assert.ok(rebuiltHtml.equals(remote), "Live HTML differs from hosted " + version + ". Check the deployment and its record.");
 }
