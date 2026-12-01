@@ -43,6 +43,16 @@ gh attestation verify build/site/deployment.json \
   --deny-self-hosted-runners
 ```
 
+### Verified Pages deployment 9b9229f
+
+GitHub CLI matched the live manifest to its signed SLSA attestation and verified the exact source revision on `refs/heads/main` and the signer `.github/workflows/pages.yml`.
+
+| Evidence | Verified value |
+| --- | --- |
+| Source commit | [`9b9229fd05a392b556cbb3dfd99f9f72de25327c`](https://github.com/chriscollins500/civitai-metadata-studio-app-block/commit/9b9229fd05a392b556cbb3dfd99f9f72de25327c) |
+| Live manifest SHA-256 | `9fa3475491c2307bf4c4e894b22b6b6c21fdfa9efdd595cb4b998caeb4bf2b67` · [deployment.json](https://chriscollins500.github.io/civitai-metadata-studio-app-block/deployment.json) |
+| Signing run | [Project website run 46571676995](https://github.com/chriscollins500/civitai-metadata-studio-app-block/actions/runs/46571676995) |
+
 See the release guide for the original App Block ZIP signature and separate Civitai HTML proof. [Release provenance](Release-Provenance.md) · [Pages workflow](../.github/workflows/pages.yml)
 
 ## Run the other checks
